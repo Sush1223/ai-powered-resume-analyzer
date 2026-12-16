@@ -1,4 +1,4 @@
-import {useCallback} from "react";
+import {useCallback, useState} from "react";
 import{useDropzone} from "react-dropzone";
 import { formatSize } from "~/lib/utils";
 
@@ -8,16 +8,18 @@ interface FileUploaderProps {
 
 const FileUploader = ({onFileSelect}:FileUploaderProps ) => {
 
+    const [selectedFile,setSelectedFile] = useState<File|null>(null);
     const onDrop :(acceptedFiles:File[]) => void =useCallback((acceptedFiles:File[])=>{
         const file=acceptedFiles[0] || null
+        setSelectedFile(file)
         onFileSelect?.(file)
     },[onFileSelect])
     const maxFileSize = 20*1024*1024
     const {getRootProps, getInputProps,isDragActive, acceptedFiles} = useDropzone({
-        onDrop,multiple:false,accept:{'application/pdf':['.pdf,']},maxSize:maxFileSize
+        onDrop,multiple:false,accept:{'application/pdf':['.pdf']},maxSize:maxFileSize
     });
 
-    const file = acceptedFiles[0]||null;
+
 
     return (
         <div className="w-full gradient-border">
@@ -25,16 +27,19 @@ const FileUploader = ({onFileSelect}:FileUploaderProps ) => {
                 <input {...getInputProps()} />
                 <div className="cursor-pointer space-y-4">
 
-                    {file?(
+                    {selectedFile?(
                         <div className="uploader-selected-file" onClick={(e)=>e.stopPropagation()}>
                             <img src="/images/pdf.png" alt="pdf" className= "size-10" />
                             <div className="flex items-center space-x-3">
                                 <div>
-                                    <p className="text-sm text-gray-700 font-medium truncate max-w-xs">{file.name}</p>
-                                    <p className="text-sm text-gray-500">{formatSize(file.size)}</p>
+                                    <p className="text-sm text-gray-700 font-medium truncate max-w-xs">{selectedFile.name}</p>
+                                    <p className="text-sm text-gray-500">{formatSize(selectedFile.size)}</p>
                                 </div>
                             </div>
-                            <button className="p-2 cursor-pointer" onClick={(e)=>onFileSelect?.(null)}>
+                            <button className="p-2 cursor-pointer" onClick={(e)=>{
+                                e.stopPropagation()
+                                setSelectedFile(null)
+                                onFileSelect?.(null)}}>
                                 <img src="/icons/cross.svg" alt="remove" className="w-4 h-4"/>
                             </button>
                         </div>
@@ -60,3 +65,4 @@ const FileUploader = ({onFileSelect}:FileUploaderProps ) => {
     )
 }
 export default FileUploader
+
