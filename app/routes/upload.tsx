@@ -5,6 +5,7 @@ import {usePuterStore} from "~/lib/puter";
 import {convertPdfToImage} from "~/lib/pdf2img";
 import {generateUUID} from "~/lib/utils";
 import {prepareInstructions} from "../../constants";
+import {useNavigate} from "react-router";
 
 const Upload = () => {
 
@@ -12,6 +13,7 @@ const Upload = () => {
     const [statusText,setStatusText] = useState<string>('');
     const [file,setFile] = useState<File|null>(null);
     const {auth,isLoading,fs,kv,ai} = usePuterStore()
+    const navigate = useNavigate()
 
     const handleAnalyze =async ({companyName,jobTitle,jobDescription,file}:{companyName:string,jobTitle:string,jobDescription:string,file:File})=>{
         setIsProcessing(true)
@@ -49,11 +51,7 @@ const Upload = () => {
         await kv.set(`resume:${uuid}`,JSON.stringify(data))
         setStatusText('Analysis complete,redirecting...')
         console.log(data)
-
-
-
-
-
+        navigate(`/resume/${uuid}`)
     }
 
     const handleSubmit=(e: SubmitEvent<HTMLFormElement>)=>{
